@@ -1,0 +1,13 @@
+# Python
+__pycache__/
+*.py[codz]
+
+# Misc
+logs/
+*.log
+*.env
+*.local
+*.local.*
+.DS_Store
+Thumbs.db
+*:Zone.Identifier
