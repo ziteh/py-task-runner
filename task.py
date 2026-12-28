@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Project task runner."""
+"""py-task-runner."""
 
 import inspect
 import subprocess
@@ -29,22 +29,22 @@ def run(*cmd: str) -> None:
 
 
 @task
+def task_name(*args: str) -> None:
+    """Help message."""
+    run("echo", *args)
+
+
+@task
 def status() -> None:
     """Show git working tree status."""
     run("git", "status", "--short", "--branch")
 
 
 @task
-def log(*args: str) -> None:
-    """Show recent commits; extra args go to git log."""
-    run("git", "log", "--oneline", "-10", *args)
-
-
-@task
 def info() -> None:
     """Show git status and recent commits."""
     status()
-    log()
+    task_name("hello", "world")
 
 
 # Define tasks end.
