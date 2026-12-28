@@ -29,22 +29,22 @@ def run(*cmd: str) -> None:
 
 
 @task
-def test(*args: str) -> None:
-    """Run tests; extra args go to unittest."""
-    run(sys.executable, "-m", "unittest", *args)
+def status() -> None:
+    """Show git working tree status."""
+    run("git", "status", "--short", "--branch")
 
 
 @task
-def compile_check() -> None:
-    """Check that Python files compile."""
-    run(sys.executable, "-m", "compileall", "-q", "-x", r"[\\/]\.", ".")
+def log(*args: str) -> None:
+    """Show recent commits; extra args go to git log."""
+    run("git", "log", "--oneline", "-10", *args)
 
 
 @task
-def check() -> None:
-    """Run all checks."""
-    compile_check()
-    test()
+def info() -> None:
+    """Show git status and recent commits."""
+    status()
+    log()
 
 
 # Define tasks end.
