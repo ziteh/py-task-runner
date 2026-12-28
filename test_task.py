@@ -1,5 +1,6 @@
 import contextlib
 import io
+import signal
 import sys
 import unittest
 
@@ -25,6 +26,15 @@ class MainTest(unittest.TestCase):
         self.assertEqual(self.call("fail"), 3)
         self.assertEqual(self.call("-v", "fail"), 3)
         self.assertTrue(task.verbose)
+
+    def test_signal_and_missing_command(self):
+        kill_self = "import os, signal; os.kill(os.getpid(), signal.SIGTERM)"
+        task.TASKS["killed"] = lambda: task.run(sys.executable, "-c", kill_self)
+        task.TASKS["missing"] = lambda: task.run("no-such-command")
+        self.addCleanup(task.TASKS.pop, "killed")
+        self.addCleanup(task.TASKS.pop, "missing")
+        self.assertEqual(self.call("killed"), 128 + signal.SIGTERM)
+        self.assertEqual(self.call("missing"), 127)
 
 
 if __name__ == "__main__":

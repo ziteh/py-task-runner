@@ -82,7 +82,10 @@ def main(argv: list[str]) -> int:
     try:
         fn(*args)
     except subprocess.CalledProcessError as e:
-        return e.returncode
+        return e.returncode if e.returncode >= 0 else 128 - e.returncode
+    except FileNotFoundError as e:
+        print(f"{name}: {e}", file=sys.stderr)
+        return 127
     except KeyboardInterrupt:
         return 130
     return 0
