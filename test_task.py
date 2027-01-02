@@ -36,6 +36,25 @@ class MainTest(unittest.TestCase):
         self.assertEqual(self.call("killed"), 128 + signal.SIGTERM)
         self.assertEqual(self.call("missing"), 127)
 
+    def test_alias(self):
+        calls = []
+        task.TASKS["long-name"] = lambda *args: calls.append(args)
+        self.addCleanup(task.TASKS.pop, "long-name")
+        task.alias("ln")(long_name)
+        self.addCleanup(task.ALIASES.pop, "ln")
+        self.assertEqual(self.call("ln", "x"), 0)
+        self.assertEqual(calls, [("x",)])
+        with self.assertRaises(ValueError):
+            task.alias("ln")(long_name)
+
+    def test_aliases_do_not_shadow_tasks(self):
+        self.assertFalse(task.ALIASES.keys() & task.TASKS.keys())
+        self.assertLessEqual(set(task.ALIASES.values()), task.TASKS.keys())
+
+
+def long_name():
+    pass
+
 
 if __name__ == "__main__":
     unittest.main()

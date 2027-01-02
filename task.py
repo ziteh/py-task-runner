@@ -10,6 +10,7 @@ from typing import TypeVar
 
 ROOT = Path(__file__).resolve().parent
 TASKS: dict[str, Callable[..., None]] = {}
+ALIASES: dict[str, str] = {}
 F = TypeVar("F", bound=Callable[..., None])
 verbose = False
 
@@ -17,6 +18,17 @@ verbose = False
 def task(fn: F) -> F:
     TASKS[getattr(fn, "__name__").replace("_", "-")] = fn  # noqa: B009
     return fn
+
+
+def alias(*names: str) -> Callable[[F], F]:
+    def decorate(fn: F) -> F:
+        for name in names:
+            if name in ALIASES:
+                raise ValueError(f"duplicate alias: '{name}'")
+            ALIASES[name] = getattr(fn, "__name__").replace("_", "-")  # noqa: B009
+        return fn
+
+    return decorate
 
 
 def run(*cmd: str) -> None:
@@ -35,6 +47,7 @@ def task_name(*args: str) -> None:
 
 
 @task
+@alias("st")
 def status() -> None:
     """Show git working tree status."""
     run("git", "status", "--short", "--branch")
@@ -52,10 +65,14 @@ def info() -> None:
 
 def usage() -> None:
     print(f"{__doc__} Usage: {Path(__file__).name} [-v|--verbose] <task> [args...]\n")
-    width = max(map(len, TASKS), default=0)
+    labels = {}
+    for name in TASKS:
+        aliases = ", ".join(a for a, target in ALIASES.items() if target == name)
+        labels[name] = f"{name} ({aliases})" if aliases else name
+    width = max(map(len, labels.values()), default=0)
     for name, fn in TASKS.items():
         summary = (inspect.getdoc(fn) or "").partition("\n")[0]
-        print(f"  {name:<{width}}  {summary}")
+        print(f"  {labels[name]:<{width}}  {summary}")
 
 
 def main(argv: list[str]) -> int:
@@ -67,7 +84,7 @@ def main(argv: list[str]) -> int:
         usage()
         return 0
     name, *args = argv
-    fn = TASKS.get(name)
+    fn = TASKS.get(ALIASES.get(name, name))
     if fn is None:
         print(
             f"unknown task: '{name}'. use -h or --help to see available tasks.",

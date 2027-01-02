@@ -35,4 +35,13 @@ def task_name(*args: str) -> None:
     run("echo", *args)
 ```
 
+Add `@alias` to give a task other names.
+
+```python
+@task
+@alias("t", "tn")
+def task_name() -> None:
+    """Help message."""
+```
+
 Commands run in the directory containing `task.py`, without a shell, so pipes, `&&` and globs are not interpreted. A failing command stops the task and its exit code is returned.
